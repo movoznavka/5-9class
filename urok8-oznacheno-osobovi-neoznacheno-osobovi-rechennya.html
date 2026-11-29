@@ -348,6 +348,32 @@ h1.L2{font-size:clamp(22px,2.9vw,42px);max-width:min(100%,860px)}
 .p2n .fin{padding:14px 20px 14px 84px!important;box-sizing:border-box}
 .p2n .fin b{font-size:clamp(16px,1.8vw,23px)}
 .p2n .fin>div{min-width:0}
+
+/* ===== Зверніть увагу ===== */
+.att{display:flex;flex-direction:column;gap:0}
+.att .pill.warn{align-self:flex-start;margin:0 0 -26px 30px;background:linear-gradient(180deg,#E07B39,#B9531C);font:800 clamp(20px,2.4vw,32px) Lora,Georgia,serif;display:flex;align-items:center;gap:12px}
+.att .pill.warn span{font-size:1.1em}
+.att .box{padding:44px clamp(18px,2.4vw,32px) 24px}
+.att .lead{margin:0 0 18px;font:500 clamp(16px,1.85vw,23px)/1.5 Inter,sans-serif}
+.att .lead b{font-weight:800}.att .lead .g{color:#2F5E2A;font-weight:800}
+.att-grid{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center}
+@media(max-width:800px){.att-grid{grid-template-columns:1fr}}
+.att-tbl{border:1.5px solid var(--line);border-radius:22px;overflow:visible;background:var(--cream);box-shadow:0 14px 26px -20px rgba(80,70,20,.5)}
+.att-tbl .hd,.att-tbl .rw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
+.att-tbl .hd div{padding:10px 16px;background:#E6F0CF;text-align:center;font:800 clamp(15px,1.7vw,21px) Manrope,sans-serif;color:#2F5E2A}
+.att-tbl .hd div:first-child{border-radius:20px 0 0 0}.att-tbl .hd div:last-child{border-radius:0 20px 0 0;border-left:1.5px solid #D3DEB4}
+.att-tbl .rw{border-top:1.5px solid #ECE6D2;align-items:center}
+.att-tbl .rw>div{padding:30px 18px 14px}
+.att-tbl .rw>div+div{border-left:1.5px solid #ECE6D2}
+.att-tbl .f{font:500 clamp(15px,1.7vw,21px)/1.4 Inter,sans-serif}.att-tbl .f b{font-weight:800}
+.att-tbl .sent{font:italic 500 clamp(17px,2vw,25px)/1.3 Lora,Georgia,serif}
+.att-tbl .pv{border-bottom:5px double #9A6A2A}
+.att-tbl .pv .bub{font-size:.62em}
+.att-side{padding:16px 22px;border-radius:20px;border:2px solid #E59AB4;background:#FBE7EE;text-align:center;font:700 clamp(15px,1.7vw,21px)/1.35 Inter,sans-serif;color:#7A1F45;max-width:220px;justify-self:center}
+.att-side b{display:block;margin-top:6px;font:900 1.25em Manrope,sans-serif;color:#6A1240}
+.att-out{display:flex;align-items:center;gap:16px;margin-top:20px;padding:16px 24px;border-radius:22px;background:linear-gradient(100deg,#F1F7E2,#E6F0CF);border:2px solid #8DB45A;font:500 clamp(16px,1.9vw,24px)/1.45 Inter,sans-serif;color:#1F2A18}
+.att-out .ic{flex:0 0 auto;font-size:clamp(28px,3vw,40px)}
+.att-out b{color:#1F4A1C;font-weight:800}
 </style>
 </head>
 <body>
@@ -424,6 +450,21 @@ return `<div class="p2n">
 </div></div>
 </div>
 <div class="chk2"><span class="em">🔎</span><div>Для перевірки: можна підставити займенник <b>ВОНИ.</b></div></div>`}},
+{tab:"Зверніть увагу!",html:()=>{
+const R=[['<b>3-ї особи</b> однини','Дивиться','він',' цікавий фільм.'],['однини <b>минулого</b> часу','Дивився','він',' цікавий фільм.'],['однини <b>умовного</b> способу','Дивилася б','вона',' цікавий фільм.']];
+return `<div class="att">
+<div class="pill warn"><span>⚠️</span>Зверніть увагу!</div>
+<div class="box">
+ <p class="lead"><b>Не бувають</b> означено-особовими чи неозначено-особовими ті речення, у яких присудки виражені <span class="g">дієсловами</span> в таких <span class="g">формах</span>:</p>
+ <div class="p1-hint" style="margin:0 0 10px"><span class="hand">👆</span>Натисни на присудок — побачиш пропущений підмет.<button data-all>Показати всі</button></div>
+ <div class="att-grid">
+  <div class="att-tbl"><div class="hd"><div>Форма дієслова</div><div>Приклад</div></div>
+   ${R.map(r=>`<div class="rw"><div class="f">${r[0]}</div><div class="sent">${P(r[1],r[2])}${r[3]}</div></div>`).join('')}
+  </div>
+  <div class="att-side">Можна підставити<b>він, вона, воно</b></div>
+ </div>
+ <div class="att-out"><span class="ic">💡</span><div>Такі речення є <b>двоскладними з пропущеним підметом</b>.</div></div>
+</div></div>`}},
 {tab:"Флешкартки",html:()=>{
 const card=(o,ic,t,def,ex)=>`<button class="fc${o?' o':''}" data-fc><div class="fc-in">
  <div class="fc-f fc-front"><div class="ic">${ic}</div><h3>${t}</h3><div class="q">Хто виконує дію?</div><span class="tap">НАТИСНИ, ЩОБ ПЕРЕВЕРНУТИ ↻</span></div>
@@ -514,4 +555,4 @@ render();
 })();
 </script>
 </body>
-</html>
+</html>>
