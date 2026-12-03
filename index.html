@@ -444,7 +444,8 @@
     --tile-tint:rgba(47,111,181,0.22); --accent-soft:rgba(47,111,181,0.12);
     --veil-bg:linear-gradient(90deg, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0.22) 55%, rgba(255,255,255,0) 88%); --veil-m:none;
   }
-  body[data-theme="winter"] #scene{ background-image:url("bg/winter.jpg"); background-position:100% center; }
+  body[data-theme="winter"] #scene{ background-image:url("bg/winter-79.jpg"); background-position:100% center; }
+  body.cls56[data-theme="winter"] #scene{ background-image:url("bg/winter-56.jpg"); }
   @media (max-width:700px){ body[data-theme="winter"] #scene{ background-position:85% center; } }
   body[data-theme="newyear"]{
     --c1-a:#FFB067; --c1-b:#D4501A; --c1-sh:rgba(212,80,26,0.4);
@@ -1643,6 +1644,7 @@ function setupClassNav_(){
     document.querySelectorAll('.block').forEach(function(b){
       b.classList.toggle('active', b.id === id);
     });
+    document.body.classList.toggle('cls56', id === 'klas-5' || id === 'klas-6');   // зимовий фон: 5–6 кл. і 7–9 кл.
     links.forEach(function(a){
       a.classList.toggle('active', a.getAttribute('href') === '#' + id);
     });
@@ -1884,6 +1886,9 @@ function loadHomework(studentCode){
 // ВАЖЛИВО: якщо учня немає в цьому списку — посилання НЕ спрацює,
 // портал покаже "Це посилання недійсне".
 // ============================================================
+// Клас кожного учня (для вибору зимового фону). Як у боті: CLASSES.
+const STUDENT_CLASS_ = {};
+Object.entries({ 5: [], 6: ['Єва','Єгор','Ліда','Мілана'], 7: [], 8: ['Софія-Ніколь','Денис'], 9: ['Зоя','Діма','Оля','Кіра'] }).forEach(function(e){ e[1].forEach(function(n){ STUDENT_CLASS_[n.toLowerCase()] = +e[0]; }); });
 const STUDENT_ACCESS = {
   // "код-учня": ["href-теми-1", "href-теми-2"]
   // Порожній масив = учень має дійсне посилання, теми відкриває бот (кнопка "🔓 Теми").
@@ -2245,6 +2250,8 @@ function showNamePicker_(studentCode, allowed, members){
   }
 
   if (studentCode && allowed) {
+    // клас учня → зимовий фон (5–6 кл. — один, 7–9 кл. — інший)
+    try { const sc_ = STUDENT_CLASS_[normalizeCode(studentCode)]; if (sc_ && sc_ <= 6) document.body.classList.add('cls56'); } catch(e){}
     // Вибір класу потрібен лише тестовому учню «Вчитель» (у нього відкриті всі класи); у справжніх учнів його немає
     if (studentCode === normalizeCode('Вчитель')) { document.body.classList.add('tabs-mode'); setupClassNav_(); }
     else { const cn = document.getElementById('classNav'); if (cn) cn.remove(); }
@@ -2293,22 +2300,15 @@ function showNamePicker_(studentCode, allowed, members){
     return 1+shift+14;
   }
   function pickTheme(now){
-    var y=now.getFullYear(), m=now.getMonth()+1, d=now.getDate(), md=m*100+d;
-    var today=new Date(y,m-1,d);
-    var diff=Math.round((today-orthodoxEaster(y))/86400000);
-    if (diff>=-7 && diff<=6) return 'easter';
+    // 5–9 класи: лише зима, зимові свята, весна, літо, осінь
+    var m=now.getMonth()+1, d=now.getDate(), md=m*100+d;
     if (md>=1205 || md<=102) return 'newyear';                 // 5.12 – 2.01
-    if (md>=213 && md<=214) return 'love';                     // 13.02 – 14.02
-    if (md>=307 && md<=308) return 'women';                    // 7.03 – 8.03
-    if (md>=820 && md<=824) return 'independence';             // 20.08 – 24.08 (замість літа)
-    if (md>=1028 && md<=1031) return 'halloween';              // 28.10 – 31.10
-    if (m===5 && d===thirdThursdayOfMay(y)) return 'vyshyvanka';
-    if ((md>=1201 && md<=1204) || (md>=103 && md<=212) || (md>=215 && md<=229)) return 'winter';   // 1–4.12, 3.01–12.02, 15.02–28(29).02
-    if (md>=301 && md<=531) return 'spring';                   // 1.03–6.03 та 9.03 – до Пасхи й далі до 31.05
-    if (md<=831) return 'summer';                              // 1.06 – 31.08
-    if (md<=907) return 'school';                              // 1.09 – 7.09 (один тиждень)
+    if (md>=1201 || md<=229) return 'winter';                  // 1–4.12 та 3.01 – 28(29).02
+    if (md<=531) return 'spring';
+    if (md<=831) return 'summer';
     return 'autumn';
   }
+
 
   // Кожна тема: фото (img, w, h, px — вирівнювання по горизонталі) і частинки.
   // sp — де вони з'являються (у координатах фото), to — до якої висоти падають/летять,
@@ -2409,9 +2409,9 @@ function showNamePicker_(studentCode, allowed, members){
     ]
    }
   ],
-  "img": "bg/winter.jpg",
-  "w": 1759,
-  "h": 894,
+  "img": "bg/winter-79.jpg",
+  "w": 1672,
+  "h": 941,
   "px": 1.0,
   "pxm": 0.85
  },
@@ -3616,6 +3616,7 @@ function showNamePicker_(studentCode, allowed, members){
     if (scene) { scene.remove(); scene=null; }
     document.body.removeAttribute('data-theme');
     current=null; cur=null;
+    try { localStorage.setItem('portalTheme', JSON.stringify({n:'off', t:Date.now()})); } catch(e){}
   }
 
   function badgeText_(){

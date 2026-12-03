@@ -1,17 +1,15 @@
 /* page-theme.js — сезонна тема сторінок уроків і тестів (кольори, фон, колір блоку).
    Підключення: <script src="page-theme.js"></script> в кінці <head>.
-   Фони лежать у bg/<тема>.jpg поруч зі сторінками. ?theme=off — вимкнути. */
+   5–9 класи: теми autumn/winter/newyear/spring/summer; зима: bg/winter-56.jpg (5–6 кл.) і bg/winter-79.jpg (7–9 кл.). Фони лежать у bg/. ?theme=off — вимкнути. */
 (function(){
   var P=new URLSearchParams(location.search), f=P.get('theme');
   if(f==='off') return;
-  // Нові теми поки бачить лише вчитель: вмикається відкриттям порталу з ?vchytel=1
-  // (або будь-якої сторінки з ?vchytel=1); вимкнути — ?vchytel=0.
+  // Тема від бота «🎨 Тема»: якщо вчителька вимкнула теми (off) — сторінки лишаються звичайними.
   try{
-    if(P.get('vchytel')==='1') localStorage.setItem('pgTeacher','1');
-    if(P.get('vchytel')==='0') localStorage.removeItem('pgTeacher');
-    if(localStorage.getItem('pgTeacher')!=='1') return;
-  }catch(e){ return; }
-  var IDS=["autumn","winter","newyear","love","spring","summer","women","easter","independence","school","vyshyvanka","halloween"];
+    var rr=JSON.parse(localStorage.getItem('portalTheme')||'null');
+    if(rr&&rr.n==='off'&&Date.now()-rr.t<43200000&&!f) return;
+  }catch(e){}
+  var IDS=["autumn","winter","newyear","spring","summer"];   // 5–9 класи: лише пори року й зимові свята
   var CSS="html[data-theme=\"autumn\"]{--c1-a:#F7C58E;--c1-b:#E67E22;--c1-sh:rgba(230,126,34,0.4);--bg-soft:#FFE9CC;--card:#FFFCF6;--ink:#3B2A1E;--ink-soft:#8B6B52;--pg-tint:rgba(230,126,34,0.22);--pg-accent:rgba(230,126,34,0.12);--pg-veil:linear-gradient(90deg, rgba(255,246,234,0.55) 0%, rgba(255,246,234,0.3) 55%, rgba(255,246,234,0) 88%);--pg-pos:100% center;--pg-posm:78% center;}\nhtml[data-theme=\"autumn\"] #pgScene{filter:none;}\nhtml[data-theme=\"winter\"]{--c1-a:#416B99;--c1-b:#375E88;--c1-sh:rgba(55,94,136,0.38);--bg-soft:#EFF1F3;--card:#FFFFFF;--ink:#13213B;--ink-soft:#6478A0;--pg-tint:rgba(55,94,136,0.2);--pg-accent:rgba(55,94,136,0.12);--pg-veil:rgba(255,255,255,0.5);--pg-pos:100% center;--pg-posm:85% center;}\nhtml[data-theme=\"newyear\"]{--c1-a:#AF5835;--c1-b:#9C4C2C;--c1-sh:rgba(156,76,44,0.38);--bg-soft:#FFECC5;--card:#FFFBE9;--ink:#3A1800;--ink-soft:#8A5A38;--pg-tint:rgba(156,76,44,0.2);--pg-accent:rgba(156,76,44,0.12);--pg-veil:rgba(255,251,233,0.5);--pg-pos:100% center;--pg-posm:90% center;}\nhtml[data-theme=\"love\"]{--c1-a:#B9456D;--c1-b:#A53A5F;--c1-sh:rgba(165,58,95,0.38);--bg-soft:#F3EFF0;--card:#FFFFFF;--ink:#3A1F2B;--ink-soft:#8E5A70;--pg-tint:rgba(165,58,95,0.2);--pg-accent:rgba(165,58,95,0.12);--pg-veil:rgba(255,255,255,0.5);--pg-pos:100% center;--pg-posm:92% center;}\nhtml[data-theme=\"spring\"]{--c1-a:#498646;--c1-b:#3F773C;--c1-sh:rgba(63,119,60,0.38);--bg-soft:#EFF3EF;--card:#FFFFFF;--ink:#1F3A24;--ink-soft:#5C7F61;--pg-tint:rgba(63,119,60,0.2);--pg-accent:rgba(63,119,60,0.12);--pg-veil:rgba(255,255,255,0.5);--pg-pos:100% center;--pg-posm:85% center;}\nhtml[data-theme=\"summer\"]{--c1-a:#BD712D;--c1-b:#A96324;--c1-sh:rgba(169,99,36,0.38);--bg-soft:#F3F1EF;--card:#FFFFFF;--ink:#3B2A1E;--ink-soft:#8B6B52;--pg-tint:rgba(169,99,36,0.2);--pg-accent:rgba(169,99,36,0.12);--pg-veil:rgba(255,255,255,0.5);--pg-pos:100% center;--pg-posm:85% center;}\nhtml[data-theme=\"women\"]{--c1-a:#A0315D;--c1-b:#8F2851;--c1-sh:rgba(143,40,81,0.38);--bg-soft:#F3EFF1;--card:#FFFFFF;--ink:#3A1F2B;--ink-soft:#8E5A70;--pg-tint:rgba(143,40,81,0.2);--pg-accent:rgba(143,40,81,0.12);--pg-veil:rgba(255,255,255,0.5);--pg-pos:50% center;--pg-posm:70% center;}\nhtml[data-theme=\"easter\"]{--c1-a:#99443E;--c1-b:#883A34;--c1-sh:rgba(136,58,52,0.38);--bg-soft:#F3EFEF;--card:#FFFFFF;--ink:#3B2A1E;--ink-soft:#8B6B52;--pg-tint:rgba(136,58,52,0.2);--pg-accent:rgba(136,58,52,0.12);--pg-veil:rgba(255,255,255,0.5);--pg-pos:50% center;--pg-posm:50% center;}\nhtml[data-theme=\"independence\"]{--c1-a:#1C5594;--c1-b:#164A85;--c1-sh:rgba(22,74,133,0.38);--bg-soft:#EFF1F3;--card:#FFFFFF;--ink:#13213B;--ink-soft:#6478A0;--pg-tint:rgba(22,74,133,0.2);--pg-accent:rgba(22,74,133,0.12);--pg-veil:rgba(255,255,255,0.5);--pg-pos:50% center;--pg-posm:50% center;}\nhtml[data-theme=\"school\"]{--c1-a:#3B5CA5;--c1-b:#315093;--c1-sh:rgba(49,80,147,0.38);--bg-soft:#EFF0F3;--card:#FFFFFF;--ink:#13213B;--ink-soft:#6478A0;--pg-tint:rgba(49,80,147,0.2);--pg-accent:rgba(49,80,147,0.12);--pg-veil:rgba(255,255,255,0.5);--pg-pos:50% center;--pg-posm:50% center;}\nhtml[data-theme=\"vyshyvanka\"]{--c1-a:#A0383F;--c1-b:#8F2F35;--c1-sh:rgba(143,47,53,0.38);--bg-soft:#F3EFEF;--card:#FFFFFF;--ink:#3B2A1E;--ink-soft:#8B6B52;--pg-tint:rgba(143,47,53,0.2);--pg-accent:rgba(143,47,53,0.12);--pg-veil:rgba(255,255,255,0.5);--pg-pos:50% center;--pg-posm:50% center;}\nhtml[data-theme=\"halloween\"]{--c1-a:#B15929;--c1-b:#9E4D21;--c1-sh:rgba(158,77,33,0.38);--bg-soft:#F3F0EF;--card:#FFFFFF;--ink:#3B2A1E;--ink-soft:#8B6B52;--pg-tint:rgba(158,77,33,0.2);--pg-accent:rgba(158,77,33,0.12);--pg-veil:rgba(255,255,255,0.5);--pg-pos:50% center;--pg-posm:22% center;}\n#pgScene{position:fixed;inset:0;z-index:-1;pointer-events:none;filter:saturate(.62);background:var(--bg-soft) center / cover no-repeat;background-position:var(--pg-pos,100% center);}\n#pgScene::after{content:'';position:absolute;inset:0;background:var(--pg-veil,none);}\n@media (max-width:700px){#pgScene{background-position:var(--pg-posm,85% center);} #pgScene::after{background:linear-gradient(to bottom, rgba(255,255,255,.88) 0, rgba(255,255,255,.7) 220px, rgba(255,255,255,.3) 520px, rgba(255,255,255,.2) 100%);}}\nhtml[data-theme] body{background:var(--bg-soft);}\nhtml[data-theme=\"newyear\"]{--pg-pos:0% center;--pg-posm:0% center;--pg-veil:none;}\nhtml[data-theme=\"newyear\"] #pgScene{filter:none;background-color:#4A1822;}\n@media (max-width:700px){html[data-theme=\"newyear\"] #pgScene::after{background:none;}}\nhtml[data-theme=\"newyear\"] .topbar{border-bottom-color:rgba(255,235,205,.28);}\nhtml[data-theme=\"newyear\"] body .topbar .kicker,html[data-theme=\"newyear\"] body h1,html[data-theme=\"newyear\"] body .sub,html[data-theme=\"newyear\"] body footer{color:#FFF1D6;text-shadow:0 1px 10px rgba(30,5,10,.7);}\nhtml[data-theme=\"newyear\"] body .kicker{opacity:.85;}\nhtml[data-theme=\"newyear\"] h1 .hl{color:#FFD08A;}\nhtml[data-theme=\"newyear\"] .opt:not(.correct):not(.wrong){background:#FFFFFF;box-shadow:0 1px 0 rgba(0,0,0,.04),0 6px 14px -10px rgba(60,20,0,.35);}\nhtml[data-theme=\"newyear\"] body .sub,html[data-theme=\"newyear\"] body footer{opacity:.9;}\nhtml[data-theme=\"newyear\"] body .tabbar .tab.active,html[data-theme=\"newyear\"] body .topictoggle button.active{box-shadow:0 0 0 1.5px rgba(255,240,215,.45),0 10px 20px -10px rgba(0,0,0,.5);}\nhtml[data-theme] .topbar{border-bottom-color:rgba(0,0,0,.14);}\nhtml[data-theme] .topbar .kicker, html[data-theme] h1, html[data-theme] .sub{text-shadow:0 1px 10px rgba(255,255,255,.75);}\nhtml[data-theme] .kicker{opacity:.75;}\nhtml[data-theme] .sub{color:var(--ink);opacity:.82;}\nhtml[data-theme] footer{color:var(--ink);opacity:.8;text-shadow:0 1px 8px rgba(255,255,255,.85);}\nhtml[data-theme] .tile{background:linear-gradient(150deg, rgba(255,255,255,0.75), var(--pg-tint));}\nhtml[data-theme] .tab .dot{background:var(--pg-accent);}\nhtml[data-theme] .tab.active .dot{background:rgba(255,255,255,.25);}\nhtml[data-theme] .tabbar.nested .tab.active .dot{background:var(--c1-b);}\nhtml[data-theme] .flip-front{background:var(--bg-soft);}\nhtml[data-theme] .card{box-shadow:0 20px 44px -26px rgba(0,0,0,.4);}\nhtml[data-theme=\"winter\"] #pgScene{filter:none;}\nhtml[data-theme=\"winter\"]{--pg-veil:linear-gradient(90deg, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0.3) 55%, rgba(255,255,255,0) 88%);}\n";
   // колір блоку для кожної теми: основний колір, ступінь освітлення другого кольору градієнта
   var BLOCK={
@@ -26,19 +24,21 @@
   function easter(y){var a=y%4,b=y%7,c=y%19,d=(19*c+15)%30,e=(2*a+4*b-d+34)%7,m=Math.floor((d+e+114)/31),day=((d+e+114)%31)+1,dt=new Date(y,m-1,day);dt.setDate(dt.getDate()+13);return dt;}
   function thu3(y){var d=new Date(y,4,1),sh=(4-d.getDay()+7)%7;return 1+sh+14;}
   function pick(now){
-    var y=now.getFullYear(),m=now.getMonth()+1,d=now.getDate(),md=m*100+d,today=new Date(y,m-1,d),diff=Math.round((today-easter(y))/86400000);
-    if(diff>=-7&&diff<=6)return 'easter'; if(md>=1205||md<=102)return 'newyear'; if(md>=213&&md<=214)return 'love'; if(md>=307&&md<=308)return 'women';
-    if(md>=820&&md<=824)return 'independence'; if(md>=1028&&md<=1031)return 'halloween'; if(m===5&&d===thu3(y))return 'vyshyvanka';
-    if((md>=1201&&md<=1204)||(md>=103&&md<=212)||(md>=215&&md<=229))return 'winter';
-    if(md>=301&&md<=531)return 'spring'; if(md<=831)return 'summer'; if(md<=907)return 'school'; return 'autumn';
+    var m=now.getMonth()+1,d=now.getDate(),md=m*100+d;
+    if(md>=1205||md<=102)return 'newyear';
+    if(md>=1201||md<=229)return 'winter';
+    if(md<=531)return 'spring'; if(md<=831)return 'summer'; return 'autumn';
   }
+
   var name=(f&&IDS.indexOf(f)>-1)?f:null;
   if(!name){ try{ var r=JSON.parse(localStorage.getItem('portalTheme')||'null'); if(r&&IDS.indexOf(r.n)>-1&&Date.now()-r.t<43200000) name=r.n; }catch(e){} }
   if(!name) name=pick(new Date());
   var base=(location.pathname.split('/').pop()||'').toLowerCase();
   var blk=P.get('block')||PAGE_BLOCK[base];
   var WINTER_BG={phon:1,orf:1,lex:1,morf:1,syn:1};
-  function bgFile(){ return 'bg/'+(name==='newyear'?'newyear-'+(blk||'fir'):(name==='winter'&&WINTER_BG[blk]?'winter-'+blk:name)); }
+  var cm=base.match(/^(?:urok|zavdannya)(\d)-/)||base.match(/(\d)\.html$/), cls=P.get('class')?+P.get('class'):(cm?+cm[1]:0);
+  // зима: 5–6 класи — одна картинка, 7–9 — інша
+  function bgFile(){ return 'bg/'+(name==='winter'?(cls&&cls<=6?'winter-56':'winter-79'):name); }
   function build(){
   if(!blk){ var k=document.querySelector('.kicker'); var t=k?k.textContent.toLowerCase():''; for(var i=0;i<KICK.length;i++) if(t.indexOf(KICK[i][0])>-1){blk=KICK[i][1];break;} }
   var extra='', B=BLOCK[name];
@@ -52,10 +52,10 @@
   }
   if(B && B.light && B.light[blk]){ // світлий акцент: темний текст на кольорових елементах
     var D=B.ink||'#562400';
-    extra+='html[data-theme] .tab.active,html[data-theme] .topictoggle button.active,html[data-theme] .flip-back,html[data-theme] .btn.primary,html[data-theme] .done-screen .big,html[data-theme] .tool-btn.selected,html[data-theme] #drawToggleBtn,html[data-theme] #drawToolbarMini,html[data-theme] .chip.open,html[data-theme] .chip.open .w{color:'+D+';}'
+    extra+='html[data-theme] .tab.active,html[data-theme] .topictoggle button.active,html[data-theme] .flip-back,html[data-theme] .btn.primary,html[data-theme] .done-screen .big,html[data-theme] .pn-tb.selected,html[data-theme] #pnBtn,html[data-theme] #pnMini,html[data-theme] .chip.open,html[data-theme] .chip.open .w{color:'+D+';}'
      +'html[data-theme] .tab.active .dot,html[data-theme] .tabbar.nested .tab.active .dot{background:rgba(86,36,0,.14);color:'+D+';}'
      +'html[data-theme] h1 .hl,html[data-theme] .tab .dot,html[data-theme] .group-title,html[data-theme] .tile{color:#8A5A38;}'
-     +'html[data-theme] #drawToggleBtn svg path,html[data-theme] #drawToolbarMini svg path{stroke:'+D+';}'
+     +'html[data-theme] #pnBtn svg path,html[data-theme] #pnMini svg path{stroke:'+D+';}'
      +'html[data-theme] .flip-back,html[data-theme] .tab.active,html[data-theme] .topictoggle button.active{box-shadow:0 8px 18px -10px rgba(86,36,0,.35),inset 0 0 0 1px rgba(86,36,0,.12);}';
   }
   if(B && B.velvet && B.velvet[blk]){ // ефект велюру: дрібний ворс + м'який відблиск + темніші краї
@@ -72,10 +72,10 @@
       var u=new URL(bgFile()+'.jpg',location.href).href;
       var d=document.createElement('div');
       d.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99999;background:#fff;color:#000;font:12px/1.4 monospace;padding:8px 10px;border-radius:8px;max-width:92vw;word-break:break-all;box-shadow:0 2px 10px rgba(0,0,0,.4)';
-      d.textContent='page-theme v14 · тема: '+name+' · блок: '+(blk||'?')+' · фон: '+u+' · перевіряю…';
+      d.textContent='page-theme v15 (5–9) · тема: '+name+' · блок: '+(blk||'?')+' · фон: '+u+' · перевіряю…';
       document.body.appendChild(d);
-      var im=new Image(); im.onload=function(){d.textContent='page-theme v14 · тема: '+name+' · блок: '+(blk||'?')+' · фон ЗАВАНТАЖЕНО ✅ '+u;};
-      im.onerror=function(){d.textContent='page-theme v14 · тема: '+name+' · блок: '+(blk||'?')+' · фон НЕ ЗНАЙДЕНО ❌ '+u;};
+      var im=new Image(); im.onload=function(){d.textContent='page-theme v15 (5–9) · тема: '+name+' · блок: '+(blk||'?')+' · фон ЗАВАНТАЖЕНО ✅ '+u;};
+      im.onerror=function(){d.textContent='page-theme v15 (5–9) · тема: '+name+' · блок: '+(blk||'?')+' · фон НЕ ЗНАЙДЕНО ❌ '+u;};
       im.src=u;
     };
     if(document.body) showDbg(); else document.addEventListener('DOMContentLoaded',showDbg);
