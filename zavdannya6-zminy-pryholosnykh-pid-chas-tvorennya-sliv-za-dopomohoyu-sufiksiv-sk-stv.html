@@ -1012,6 +1012,26 @@
   .ov-letters.ok{background:#E3F4E8;} .ov-letters.bad{background:#FDE6E3;}
   .ov-narrow{display:none !important;}
   .ov-wide{display:block !important;}
+  /* ===== ДЗ із класних завдань ===== */
+  body.hw-wait #subtabbar, body.hw-wait #lessonArea{visibility:hidden;}
+  .hw-banner{display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,#FFF3C4,#FFE1A8);border:2px solid #F2C14E;border-radius:18px;padding:12px 16px;margin:0 0 14px;font-size:15px;color:#4A3200;line-height:1.7;}
+  .hw-b-ic{font-size:26px;}
+  .hw-chip{display:inline-block;background:#fff;border-radius:999px;padding:0 10px;font-weight:700;font-size:13.5px;}
+  .hw-chip.done{background:#D9F2DF;color:#1F6B2E;}
+  .hwbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:#FFF8E6;border:2px dashed #E7B94A;border-radius:16px;padding:10px 14px;margin:0 0 14px;font-size:14px;color:#4A3200;}
+  .hwbar-who{flex:1;min-width:200px;} .hwbar .muted,.hwpanel .muted{color:#9A8660;}
+  .hwbar-btn,.hwp-save,.hwp-cancel{font:700 14px 'Inter',sans-serif;border-radius:12px;padding:8px 14px;cursor:pointer;border:none;}
+  .hwbar-btn,.hwp-save{background:linear-gradient(180deg,#F5A623,#E0861A);color:#fff;}
+  .hwp-cancel{background:#fff;color:#6B5A30;border:1.5px solid #E3CF9E;margin-left:8px;}
+  .hwpanel{flex-basis:100%;background:#fff;border-radius:12px;padding:12px;}
+  .hwp-row{margin:6px 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px;}
+  .hwp-names{display:flex;flex-wrap:wrap;gap:6px 10px;margin:6px 0;}
+  .hwp-name,.hwp-all{display:inline-flex;align-items:center;gap:6px;background:#FFF6DF;border-radius:999px;padding:5px 12px;cursor:pointer;font-weight:600;}
+  .hwp-all{background:#EEF6E8;margin-left:6px;}
+  .hwp-num,.hwp-key{font:600 14px 'Inter',sans-serif;border:1.5px solid #E3CF9E;border-radius:10px;padding:7px 10px;width:110px;}
+  .hwp-key{width:min(320px,100%);}
+  .hwp-msg{font-weight:600;color:#B4561A;min-height:18px;}
+  .hw-ok{color:#1F6B2E;font-weight:700;}
 </style>
 </head>
 <body>
@@ -1652,7 +1672,7 @@ async function sendTaskResult(sub, correct, total, wrongList, anchor, suffix){
     const resp = await fetch(API_URL, {
       method: 'POST',
       headers: {'Content-Type': 'text/plain;charset=utf-8'},
-      body: JSON.stringify({type:'quiz_result', student, testName: TEST_NAME, correct, answered: total, total, wrongList, reviewLink: '', flaggedList: [], own: (window.__ownEx||{})})
+      body: JSON.stringify({type:'quiz_result', student, testName: TEST_NAME, file: HW_FILE, task: sub.id, taskName: sub.tab, correct, answered: total, total, wrongList, reviewLink: '', flaggedList: [], own: (window.__ownEx||{})})
     });
     if(!resp || !resp.ok) throw new Error('bad status');
     sendStates[key] = 'sent';
@@ -2316,12 +2336,141 @@ function attachTapToggle(el, handler){
 }
 window.attachTapToggle = attachTapToggle;
 
+// ======================================================================
+// ДЗ ІЗ КЛАСНИХ ЗАВДАНЬ
+// Вчителька: над кожним завданням кнопка «Додати в ДЗ» → обирає учнів.
+// Учень (?student=Ім'я): якщо йому задано ДЗ з цієї сторінки — бачить лише ці завдання.
+// ======================================================================
+const HW_FILE = (location.pathname.split('/').pop() || '').trim();
+const HW = (function(){
+  const qs = new URLSearchParams(location.search);
+  const student = qs.get('student');
+  const ls = (k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,v); }catch(e){ return null; } };
+  if(qs.has('vchytel')) ls('hw_teacher','1');
+  return {
+    student,
+    teacher: !student && (qs.has('vchytel') || ls('hw_teacher')==='1' || !!ls('hw_teacher_key')),
+    key: ()=>ls('hw_teacher_key')||'',
+    setKey: k=>ls('hw_teacher_key', k||null),
+    cls: (HW_FILE.match(/zavdannya(\d+)/)||[])[1] || '',
+    fileMap: {}, classes: null, entry: null
+  };
+})();
+function hwJsonp(params, timeoutMs){
+  return new Promise((resolve,reject)=>{
+    const cb = '__hw' + Date.now() + Math.floor(Math.random()*1e4);
+    const s = document.createElement('script');
+    const t = setTimeout(()=>{ cleanup(); reject(new Error('timeout')); }, timeoutMs||12000);
+    function cleanup(){ clearTimeout(t); delete window[cb]; s.remove(); }
+    window[cb] = d=>{ cleanup(); resolve(d); };
+    s.onerror = ()=>{ cleanup(); reject(new Error('net')); };
+    const q = Object.entries(Object.assign({callback:cb, _:Date.now()}, params)).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');
+    s.src = API_URL + (API_URL.indexOf('?')>-1?'&':'?') + q;
+    document.body.appendChild(s);
+  });
+}
+
+// ---------- учень ----------
+function hwApplyStudent(entry){
+  const all = TOPICS[activeTopic].subs;
+  const keep = all.filter(s=>entry.tasks.indexOf(s.id)!==-1);
+  if(!keep.length) return;
+  TOPICS[activeTopic].subs = keep; activeSub = 0; activePart = 0;
+  const done = entry.done||[];
+  const b = document.createElement('div');
+  b.className = 'hw-banner';
+  b.innerHTML = `<span class="hw-b-ic">📌</span><div><b>Домашнє завдання${entry.number?' '+entry.number:''}</b><br>${keep.map(s=>`<span class="hw-chip${done.indexOf(s.id)>-1?' done':''}">${done.indexOf(s.id)>-1?'✓ ':''}${s.tab}</span>`).join(' ')}</div>`;
+  subtabbar.insertAdjacentElement('beforebegin', b);
+}
+
+// ---------- вчителька ----------
+function hwWhoHas(taskId){ return Object.keys(HW.fileMap).filter(n=>(HW.fileMap[n].tasks||[]).indexOf(taskId)!==-1); }
+function hwStudentsOfClass(){
+  if(!HW.classes) return [];
+  const k = HW.cls ? Object.keys(HW.classes).find(c=>c.indexOf(HW.cls+' ')===0) : null;
+  return k ? HW.classes[k].map(n=>({n, c:k})) : Object.keys(HW.classes).flatMap(c=>HW.classes[c].map(n=>({n,c})));
+}
+async function hwLoadTeacherData(){
+  if(!HW.key()) return false;
+  const [cl, fm] = await Promise.all([ hwJsonp({mode:'classlist', key:HW.key()}), hwJsonp({mode:'taskhw_file', key:HW.key(), file:HW_FILE}) ]);
+  if(cl && cl.error){ HW.setKey(''); return false; }
+  HW.classes = cl; HW.fileMap = fm||{};
+  return true;
+}
+function hwBarHTML(sub){
+  const who = hwWhoHas(sub.id);
+  return `<div class="hwbar">
+    <div class="hwbar-who">${who.length?'📌 У ДЗ: <b>'+who.join(', ')+'</b>':'<span class="muted">Це завдання ще нікому не задано</span>'}</div>
+    <button type="button" class="hwbar-btn">${who.length?'✏️ Змінити ДЗ':'➕ Додати в ДЗ'}</button>
+    <div class="hwpanel" hidden></div>
+  </div>`;
+}
+function hwPanelHTML(sub){
+  if(!HW.key()) return `<div class="hwp-row"><b>Ключ вчителя</b> (один раз на цьому пристрої):</div>
+    <div class="hwp-row"><input class="hwp-key" type="password" placeholder="Ключ із «Властивостей скрипта» → TEACHER_KEY"><button type="button" class="hwp-save hwp-keyok">OK</button></div><div class="hwp-msg"></div>`;
+  const list = hwStudentsOfClass(), who = hwWhoHas(sub.id);
+  const nums = Object.values(HW.fileMap).map(x=>x.number).filter(Boolean);
+  return `<div class="hwp-row"><b>Кому задати «${sub.tab}»:</b> <label class="hwp-all"><input type="checkbox" class="hwp-allcb"> усім</label></div>
+    <div class="hwp-names">${list.length?list.map(s=>`<label class="hwp-name"><input type="checkbox" value="${s.n}" ${who.indexOf(s.n)>-1?'checked':''}> ${s.n}</label>`).join(''):'<span class="muted">У цьому класі в боті немає учнів.</span>'}</div>
+    <div class="hwp-row">№ ДЗ: <input class="hwp-num" type="text" inputmode="numeric" value="${nums[0]||''}" placeholder="напр. 17"></div>
+    <div class="hwp-row"><button type="button" class="hwp-save">Зберегти</button><button type="button" class="hwp-cancel">Скасувати</button></div>
+    <div class="hwp-msg"></div>`;
+}
+function hwMountBar(){
+  if(!HW.teacher) return;
+  const sub = currentSection();
+  lessonArea.insertAdjacentHTML('afterbegin', hwBarHTML(sub));
+  const bar = lessonArea.querySelector('.hwbar'), panel = bar.querySelector('.hwpanel');
+  const open = ()=>{ panel.innerHTML = hwPanelHTML(sub); panel.hidden = false; wire(); };
+  bar.querySelector('.hwbar-btn').onclick = ()=>{ if(panel.hidden) open(); else panel.hidden = true; };
+  function wire(){
+    const msg = panel.querySelector('.hwp-msg');
+    const keyOk = panel.querySelector('.hwp-keyok');
+    if(keyOk){ keyOk.onclick = async ()=>{
+      HW.setKey(panel.querySelector('.hwp-key').value.trim()); msg.textContent = 'Перевіряю…';
+      try{ if(await hwLoadTeacherData()){ open(); } else msg.textContent = 'Ключ не підходить.'; }catch(e){ msg.textContent = 'Немає зв’язку з ботом.'; }
+    }; return; }
+    const all = panel.querySelector('.hwp-allcb'), cbs = [...panel.querySelectorAll('.hwp-name input')];
+    all.checked = cbs.length && cbs.every(c=>c.checked);
+    all.onchange = ()=>cbs.forEach(c=>c.checked = all.checked);
+    cbs.forEach(c=>c.onchange = ()=>{ all.checked = cbs.every(x=>x.checked); });
+    panel.querySelector('.hwp-cancel').onclick = ()=>{ panel.hidden = true; };
+    panel.querySelector('.hwp-save').onclick = async ()=>{
+      const chosen = cbs.filter(c=>c.checked).map(c=>c.value);
+      msg.textContent = 'Зберігаю…';
+      try{
+        const r = await hwJsonp({mode:'taskhw_set', key:HW.key(), file:HW_FILE, task:sub.id, taskName:sub.tab, title:TEST_NAME, number:panel.querySelector('.hwp-num').value.trim(), students:JSON.stringify(chosen)});
+        if(r.error){ msg.textContent = r.error==='key' ? 'Ключ не підходить.' : 'Помилка: '+r.error; return; }
+        HW.fileMap = r.file || {};
+        const box = lessonArea.querySelector('.hwbar'); box.outerHTML = ''; hwMountBar();
+        const nb = lessonArea.querySelector('.hwbar .hwbar-who'); nb.insertAdjacentHTML('beforeend', ' <span class="hw-ok">✓ збережено</span>');
+      }catch(e){ msg.textContent = 'Не вдалося зберегти (перевірте інтернет).'; }
+    };
+  }
+}
+const __renderContent = renderContent;
+renderContent = function(){ __renderContent(); hwMountBar(); };
+
 function renderAll(){
   renderTopics();
   renderSubs();
   renderContent();
 }
-renderAll();
+(async function hwStart(){
+  if(HW.student){
+    document.body.classList.add('hw-wait');
+    try{
+      const m = await hwJsonp({mode:'taskhw', student:HW.student}, 8000);
+      const e = m && m[HW_FILE];
+      if(e && e.tasks && e.tasks.length) hwApplyStudent(e);
+    }catch(err){}
+    document.body.classList.remove('hw-wait');
+    renderAll();
+    return;
+  }
+  renderAll();
+  if(HW.teacher && HW.key()){ try{ await hwLoadTeacherData(); renderContent(); }catch(e){} }
+})();
 
 // ======================================================================
 // МАЛЮВАННЯ ПОВЕРХ ЕКРАНА (режим "учитель")
