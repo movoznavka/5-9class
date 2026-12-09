@@ -755,6 +755,9 @@
   .class-nav a.active .lbl{
     color:#fff;
   }
+  /* Учень бачить під темою лише кнопки, задані як ДЗ («Тест до теми» / «Завдання»). */
+  body.student-view .card-wrap .pills .test-pill:not(.homework){ display:none !important; }
+  body.student-view .card-wrap .pills:not(:has(.homework)){ display:none !important; }
 </style>
 </head>
 <body>
@@ -1955,6 +1958,7 @@ function appendStudentParam_(href, name){
 }
 
 function applyAccessAndRender_(studentCode, allowed, displayName){
+  document.body.classList.add('student-view');   // учню під темами — лише ДЗ
   const desc = document.getElementById('subDesc');
   if (desc) desc.remove();
 
