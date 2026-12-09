@@ -452,7 +452,9 @@
     --tile-tint:rgba(212,80,26,0.22); --accent-soft:rgba(212,80,26,0.12);
     --veil-bg:linear-gradient(90deg, rgba(255,236,210,0.3) 0%, rgba(255,236,210,0.12) 55%, rgba(255,236,210,0) 88%); --veil-m:none;
   }
-  body[data-theme="newyear"] #scene{ background-image:url("bg/newyear.jpg"); background-position:100% center; }
+  body[data-theme="newyear"] #scene{ background-image:url("bg/newyear-79.jpg"); background-position:center center; }
+  body.cls56[data-theme="newyear"] #scene{ background-image:url("bg/newyear-56.jpg"); }
+  body[data-theme="newyear"]{ --veil-bg:linear-gradient(90deg, rgba(255,246,236,.66) 0%, rgba(255,246,236,.5) 55%, rgba(255,246,236,.28) 100%); --veil-m:rgba(255,246,236,.55); }
   @media (max-width:700px){ body[data-theme="newyear"] #scene{ background-position:90% center; } }
   body[data-theme="love"]{
     --c1-a:#FF8DB0; --c1-b:#D6336C; --c1-sh:rgba(214,51,108,0.4);
@@ -3405,6 +3407,7 @@ function showNamePicker_(studentCode, allowed, members){
     return c;
   }
 
+  var NY_PHOTO_FX = false;   // true — повернути вогонь/свічки/вогники для старого фото bg/newyear.jpg
   function startNewYear(){
     if (nyEng) return;
     var E={}; nyEng=E;
@@ -3460,6 +3463,8 @@ function showNamePicker_(studentCode, allowed, members){
     };
 
     var calm=reduce;                                          // «зменшений рух»: без снігу й іскор, спокійніше мерехтіння
+    // Нові фони (newyear-56 / newyear-79): вогонь і вогники, прив'язані до старого фото, не малюємо — лише гірлянди + сніг.
+    if (!NY_PHOTO_FX) return;
 
     // ---------- canvas: ялинка, камін, сніг у вікні ----------
     var fcv=document.createElement('canvas'); fcv.id='nyfire'; E.fcv=fcv; document.body.appendChild(fcv);
@@ -3650,7 +3655,7 @@ function showNamePicker_(studentCode, allowed, members){
     scene.id='scene';
     document.body.appendChild(scene);
 
-    if (t.engine==='newyear') { startNewYear(); return; }
+    if (t.engine==='newyear') { startNewYear(); if (!NY_PHOTO_FX && !reduce) startSnow(); return; }
     if (t.engine==='snow') { startSnow(); return; }
     if (reduce) return;
     if (t.engine==='leaves') { startLeaves(); return; }
