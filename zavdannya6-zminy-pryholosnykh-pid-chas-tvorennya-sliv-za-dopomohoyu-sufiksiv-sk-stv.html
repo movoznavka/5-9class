@@ -2349,7 +2349,8 @@ const HW = (function(){
   if(qs.has('vchytel')) ls('hw_teacher','1');
   return {
     student,
-    teacher: !student && (qs.has('vchytel') || ls('hw_teacher')==='1' || !!ls('hw_teacher_key')),
+    teacher: !student && (qs.has('vchytel') || ls('hw_teacher')==='1'),
+    needKey: false,
     key: ()=>ls('hw_teacher_key')||'',
     setKey: k=>ls('hw_teacher_key', k||null),
     cls: (HW_FILE.match(/zavdannya(\d+)/)||[])[1] || '',
@@ -2391,9 +2392,9 @@ function hwStudentsOfClass(){
   return k ? HW.classes[k].map(n=>({n, c:k})) : Object.keys(HW.classes).flatMap(c=>HW.classes[c].map(n=>({n,c})));
 }
 async function hwLoadTeacherData(){
-  if(!HW.key()) return false;
   const [cl, fm] = await Promise.all([ hwJsonp({mode:'classlist', key:HW.key()}), hwJsonp({mode:'taskhw_file', key:HW.key(), file:HW_FILE}) ]);
-  if(cl && cl.error){ HW.setKey(''); return false; }
+  if(cl && cl.error){ HW.setKey(''); HW.needKey = true; return false; }
+  HW.needKey = false;
   HW.classes = cl; HW.fileMap = fm||{};
   return true;
 }
@@ -2406,8 +2407,8 @@ function hwBarHTML(sub){
   </div>`;
 }
 function hwPanelHTML(sub){
-  if(!HW.key()) return `<div class="hwp-row"><b>Ключ вчителя</b> (один раз на цьому пристрої):</div>
-    <div class="hwp-row"><input class="hwp-key" type="password" placeholder="Ключ із «Властивостей скрипта» → TEACHER_KEY"><button type="button" class="hwp-save hwp-keyok">OK</button></div><div class="hwp-msg"></div>`;
+  if(HW.needKey) return `<div class="hwp-row"><b>Пароль вчителя</b> (один раз на цьому пристрої):</div>
+    <div class="hwp-row"><input class="hwp-key" type="password" placeholder="Пароль із «Властивостей скрипта» → TEACHER_KEY"><button type="button" class="hwp-save hwp-keyok">OK</button></div><div class="hwp-msg"></div>`;
   const list = hwStudentsOfClass(), who = hwWhoHas(sub.id);
   const nums = Object.values(HW.fileMap).map(x=>x.number).filter(Boolean);
   return `<div class="hwp-row"><b>Кому задати «${sub.tab}»:</b> <label class="hwp-all"><input type="checkbox" class="hwp-allcb"> усім</label></div>
@@ -2421,14 +2422,16 @@ function hwMountBar(){
   const sub = currentSection();
   lessonArea.insertAdjacentHTML('afterbegin', hwBarHTML(sub));
   const bar = lessonArea.querySelector('.hwbar'), panel = bar.querySelector('.hwpanel');
-  const open = ()=>{ panel.innerHTML = hwPanelHTML(sub); panel.hidden = false; wire(); };
+  const open = async ()=>{
+    if(!HW.classes && !HW.needKey){ panel.hidden = false; panel.innerHTML = '<div class="hwp-msg">Завантажую список учнів…</div>'; try{ await hwLoadTeacherData(); }catch(e){ panel.innerHTML = '<div class="hwp-msg">Немає зв’язку з ботом. Спробуйте ще раз.</div>'; return; } }
+    panel.innerHTML = hwPanelHTML(sub); panel.hidden = false; wire(); };
   bar.querySelector('.hwbar-btn').onclick = ()=>{ if(panel.hidden) open(); else panel.hidden = true; };
   function wire(){
     const msg = panel.querySelector('.hwp-msg');
     const keyOk = panel.querySelector('.hwp-keyok');
     if(keyOk){ keyOk.onclick = async ()=>{
       HW.setKey(panel.querySelector('.hwp-key').value.trim()); msg.textContent = 'Перевіряю…';
-      try{ if(await hwLoadTeacherData()){ open(); } else msg.textContent = 'Ключ не підходить.'; }catch(e){ msg.textContent = 'Немає зв’язку з ботом.'; }
+      try{ if(await hwLoadTeacherData()){ open(); } else msg.textContent = 'Пароль не підходить.'; }catch(e){ msg.textContent = 'Немає зв’язку з ботом.'; }
     }; return; }
     const all = panel.querySelector('.hwp-allcb'), cbs = [...panel.querySelectorAll('.hwp-name input')];
     all.checked = cbs.length && cbs.every(c=>c.checked);
@@ -2440,7 +2443,7 @@ function hwMountBar(){
       msg.textContent = 'Зберігаю…';
       try{
         const r = await hwJsonp({mode:'taskhw_set', key:HW.key(), file:HW_FILE, task:sub.id, taskName:sub.tab, title:TEST_NAME, number:panel.querySelector('.hwp-num').value.trim(), students:JSON.stringify(chosen)});
-        if(r.error){ msg.textContent = r.error==='key' ? 'Ключ не підходить.' : 'Помилка: '+r.error; return; }
+        if(r.error){ if(r.error==='key'){ HW.needKey = true; open(); } else msg.textContent = 'Помилка: '+r.error; return; }
         HW.fileMap = r.file || {};
         const box = lessonArea.querySelector('.hwbar'); box.outerHTML = ''; hwMountBar();
         const nb = lessonArea.querySelector('.hwbar .hwbar-who'); nb.insertAdjacentHTML('beforeend', ' <span class="hw-ok">✓ збережено</span>');
@@ -2469,7 +2472,7 @@ function renderAll(){
     return;
   }
   renderAll();
-  if(HW.teacher && HW.key()){ try{ await hwLoadTeacherData(); renderContent(); }catch(e){} }
+  if(HW.teacher){ try{ await hwLoadTeacherData(); renderContent(); }catch(e){} }
 })();
 
 // ======================================================================
