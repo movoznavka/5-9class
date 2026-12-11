@@ -51,6 +51,11 @@
     opacity:.55;
   }
   .kicker.tag{opacity:.4;}
+  /* Підказка для вчителя й плашка «для вчителя» — лише в режимі вчителя; учні (і до завантаження доступів) їх не бачать */
+  #subDesc{ display:none; }
+  body.teacher-mode #subDesc{ display:block; }
+  .kicker.tag{ display:none; }
+  body.teacher-mode .kicker.tag{ display:inline-block; }
 
   h1{
     font-family:'Manrope',sans-serif;
@@ -454,15 +459,6 @@
   }
   body[data-theme="newyear"] #scene{ background-image:url("bg/newyear-79.jpg"); background-position:center center; }
   body.cls56[data-theme="newyear"] #scene{ background-image:url("bg/newyear-56.jpg"); }
-  body[data-theme="newyear"]{ --veil-bg:none; --veil-m:none; }
-  /* Новорічне фото — яскраве, без білої вуалі; текст тримається на власних «скляних» підкладках */
-  body[data-theme="newyear"] h1, body[data-theme="newyear"] .sub, body[data-theme="newyear"] .block-title{
-    width:fit-content; border-radius:16px; background:rgba(255,250,242,.82);
-    -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); text-shadow:none; box-shadow:0 6px 18px -10px rgba(90,40,20,.35); }
-  body[data-theme="newyear"] h1{ padding:2px 16px; }
-  body[data-theme="newyear"] .sub{ padding:10px 16px; color:#3A2A22; }
-  body[data-theme="newyear"] .block-title{ padding:6px 14px; }
-  body[data-theme="newyear"] .subgroup-title{ background:rgba(255,248,238,.93); color:#B8202E; box-shadow:0 4px 14px -8px rgba(90,40,20,.4); }
   @media (max-width:700px){ body[data-theme="newyear"] #scene{ background-position:90% center; } }
   body[data-theme="love"]{
     --c1-a:#FF8DB0; --c1-b:#D6336C; --c1-sh:rgba(214,51,108,0.4);
