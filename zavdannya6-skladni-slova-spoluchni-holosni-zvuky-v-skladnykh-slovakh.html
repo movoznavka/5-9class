@@ -143,6 +143,11 @@ const norm = s=>String(s||'').replace(/[ʼ’`']/g,'ʼ').replace(/\s+/g,' ').rep
 const low = s=>norm(s).toLowerCase();
 const cap = s=>{ s=norm(s); return s.charAt(0)!==s.charAt(0).toLowerCase(); };
 
+
+/* ---- Без повторних спроб: учень бачить розбір, але змінити відповіді не може ---- */
+const LOCKKEY='done:'+(STUDENT||'')+':'+HW_FILE;
+function lockedIds(){ try{ return JSON.parse(localStorage.getItem(LOCKKEY)||'[]'); }catch(e){ return []; } }
+function lockId(id){ if(!STUDENT) return; try{ const a=lockedIds(); if(a.indexOf(id)<0){ a.push(id); localStorage.setItem(LOCKKEY,JSON.stringify(a)); } }catch(e){} }
 function jsonp(params, ms){
   return new Promise((res,rej)=>{
     const cb='__t'+Date.now()+Math.floor(Math.random()*1e4), s=document.createElement('script');
@@ -196,7 +201,7 @@ async function sendTaskResult(t, correct, total, wrongList, anchor, extra){
     const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
       body:JSON.stringify({type:'quiz_result',student:STUDENT,testName:TEST_NAME,file:HW_FILE,task:t.id,taskName:t.tab+(extra?' · '+extra:''),correct,answered:total,total,wrongList,reviewLink:reviewBase(),reviewHtml:reviewSnap(anchor),flaggedList:[]})});
     if(!r||!r.ok) throw 0;
-    sendStates[key]='sent'; st.className='send-status ok'; st.textContent='Результат надіслано вчительці ✓';
+    sendStates[key]='sent'; lockId(t.id); st.className='send-status ok'; st.textContent='Результат надіслано вчительці ✓';
   }catch(e){
     sendStates[key]='failed'; st.className='send-status bad'; st.innerHTML='Не вдалося надіслати (перевір інтернет).<button>Ще раз</button>';
     st.querySelector('button').onclick=()=>{ sendStates[key]='idle'; sendTaskResult(t,correct,total,wrongList,anchor,extra); };
@@ -215,7 +220,7 @@ function showResult(box, ok, total){
   const r=$('.result',box); r.classList.add('on');
   r.querySelector('img').src = ok===total ? IMG.check : IMG.star;
   $('.rtxt',r).innerHTML = (ok===total?'Чудово! ':'')+`Правильно: <b>${ok} із ${total}</b>`;
-  $('.chk',box).hidden=true; $('.again',box).hidden=false;
+  $('.chk',box).hidden=true; $('.again',box).hidden=!!STUDENT;
 }
 function markDone(t){ DONE[t.id]=1; renderTabs(); }
 
@@ -352,7 +357,10 @@ const CACHE={};
 function renderTask(){
   const host=$('#task'); [...host.children].forEach(c=>c.style.display='none');
   const t=TASKS[cur];
-  if(!CACHE[t.id]){ const box=el('section','panel'); box.dataset.id=t.id; host.appendChild(box); R[t.type](t,box); CACHE[t.id]=box; }
+  if(!CACHE[t.id]){ const box=el('section','panel'); box.dataset.id=t.id; host.appendChild(box);
+    if(STUDENT && (lockedIds().indexOf(t.id)>-1 || DONE[t.id])) box.innerHTML=header(t)+'<div class="hw-banner" style="margin:18px 0 0;max-width:none">✅ Це завдання вже виконано, і результат надіслано вчительці. Повторно виконати його не можна.</div>';
+    else R[t.type](t,box);
+    CACHE[t.id]=box; }
   CACHE[t.id].style.display='';
   const nav=$('#nav'); nav.innerHTML='';
   if(cur>0){ const b=el('button','btn ghost','← Назад'); b.onclick=()=>{ cur--; renderTabs(); renderTask(); scrollTo({top:$('#tabs').offsetTop-20,behavior:'smooth'}); }; nav.appendChild(b); } else nav.appendChild(el('span'));
