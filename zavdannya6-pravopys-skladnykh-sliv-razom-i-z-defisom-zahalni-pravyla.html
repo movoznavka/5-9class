@@ -156,6 +156,8 @@ const cap = s=>{ s=norm(s); return s.charAt(0)!==s.charAt(0).toLowerCase(); };
 
 
 /* ---- Без повторних спроб: учень бачить розбір, але змінити відповіді не може ---- */
+const TESTMODE=new URLSearchParams(location.search).get('reset')==='1';
+if(TESTMODE){ try{ Object.keys(localStorage).filter(k=>/^(done|res):/.test(k)).forEach(k=>localStorage.removeItem(k)); }catch(e){} }
 const LOCKKEY='done:'+(STUDENT||'')+':'+HW_FILE;
 function lockedIds(){ try{ return JSON.parse(localStorage.getItem(LOCKKEY)||'[]'); }catch(e){ return []; } }
 function lockId(id){ if(!STUDENT) return; try{ const a=lockedIds(); if(a.indexOf(id)<0){ a.push(id); localStorage.setItem(LOCKKEY,JSON.stringify(a)); } }catch(e){} }
@@ -421,7 +423,7 @@ function renderTask(){
       const m=await jsonp({mode:'taskhw',student:STUDENT},8000), e=m&&m[HW_FILE];
       if(e&&e.tasks&&e.tasks.length){
         const keep=TASKS.filter(t=>e.tasks.indexOf(t.id)>-1);
-        if(keep.length){ TASKS=keep; (e.done||[]).forEach(id=>{ DONE[id]=1; SRVDONE[id]=1; });
+        if(keep.length){ TASKS=keep; if(!TESTMODE) (e.done||[]).forEach(id=>{ DONE[id]=1; SRVDONE[id]=1; });
           const b=el('div','hw-banner',`📌 Домашнє завдання${e.number?' '+e.number:''}: ${keep.map(t=>t.tab).join(', ')}`); $('#tabs').before(b); }
       }
     }catch(err){}
