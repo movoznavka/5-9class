@@ -116,6 +116,9 @@ footer{text-align:center;margin-top:28px;font-weight:700;font-size:13px;color:va
   .cols{grid-template-columns:1fr}
   .hero .badge{font-size:15px}
 }
+.sendbar{position:sticky;bottom:10px;z-index:30;margin:18px auto 0;max-width:720px;background:#fff;border:3px solid var(--ink2,#6b5bd2);border-radius:18px;padding:12px 16px;box-shadow:0 6px 20px rgba(0,0,0,.18);text-align:center;font-weight:800}
+.sendbar.ready{border-color:var(--ok,#2a9d4b)} .sendbar.ok{color:var(--ok,#2a9d4b)}
+.sendbar .sb-b{margin-top:8px} .sendbar .sb-b[disabled]{opacity:.45;cursor:not-allowed} .sendbar .sb-s{margin-top:6px;font-size:14px}
 </style>
 </head>
 <body data-season="winter">
@@ -148,6 +151,32 @@ const cap = s=>{ s=norm(s); return s.charAt(0)!==s.charAt(0).toLowerCase(); };
 const LOCKKEY='done:'+(STUDENT||'')+':'+HW_FILE;
 function lockedIds(){ try{ return JSON.parse(localStorage.getItem(LOCKKEY)||'[]'); }catch(e){ return []; } }
 function lockId(id){ if(!STUDENT) return; try{ const a=lockedIds(); if(a.indexOf(id)<0){ a.push(id); localStorage.setItem(LOCKKEY,JSON.stringify(a)); } }catch(e){} }
+
+/* ---- Один урок = одне повідомлення: відповіді зберігаються, надсилає кнопка внизу ---- */
+const RESKEY='res:'+(STUDENT||'')+':'+HW_FILE; let RES={}; const SRVDONE={};
+try{ RES=JSON.parse(localStorage.getItem(RESKEY)||'{}')||{}; }catch(e){ RES={}; }
+function saveRes(){ try{ localStorage.setItem(RESKEY,JSON.stringify(RES)); }catch(e){} }
+function renderSendBar(){
+  if(!STUDENT || new URLSearchParams(location.search).get('review')) return;
+  let b=document.getElementById('sendbar');
+  if(!b){ b=document.createElement('div'); b.id='sendbar'; b.className='sendbar'; const ft=document.querySelector('footer'); ft.parentNode.insertBefore(b,ft); }
+  const need=TASKS.filter(t=>!SRVDONE[t.id]);
+  const ready=need.filter(t=>RES[t.id]).length;
+  if(!need.length){ b.className='sendbar ok'; b.innerHTML='✅ Усі завдання надіслано вчительці. Дякуємо!'; return; }
+  const all=ready===need.length;
+  b.className='sendbar'+(all?' ready':'');
+  b.innerHTML='<div class="sb-t">Виконано <b>'+ready+' з '+need.length+'</b> завдань'+(all?'. Можна надсилати!':'. Виконай усі завдання, щоб надіслати вчительці.')+'</div><button type="button" class="btn sb-b"'+(all?'':' disabled')+'>📨 Надіслати вчительці</button><div class="sb-s"></div>';
+  b.querySelector('.sb-b').onclick=async()=>{
+    const btn=b.querySelector('.sb-b'), s=b.querySelector('.sb-s'); btn.disabled=true; s.textContent='Надсилаємо…';
+    try{
+      const ids=need.map(t=>t.id), tasks=ids.map(id=>RES[id]);
+      const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+        body:JSON.stringify({type:'quiz_result',student:STUDENT,testName:TEST_NAME,file:HW_FILE,tasks})});
+      if(!r||!r.ok) throw 0;
+      ids.forEach(id=>{ SRVDONE[id]=1; delete RES[id]; }); saveRes(); renderSendBar();
+    }catch(e){ s.innerHTML='<span style="color:var(--bad)">Не вдалося надіслати. Перевір інтернет і спробуй ще раз.</span>'; btn.disabled=false; }
+  };
+}
 function jsonp(params, ms){
   return new Promise((res,rej)=>{
     const cb='__t'+Date.now()+Math.floor(Math.random()*1e4), s=document.createElement('script');
@@ -194,18 +223,12 @@ async function showReview(id){
 }
 async function sendTaskResult(t, correct, total, wrongList, anchor, extra){
   if(!STUDENT) return;
-  const key=t.id; if(sendStates[key]==='sending'||sendStates[key]==='sent') return;
+  if(RES[t.id]||SRVDONE[t.id]) return;
+  RES[t.id]={task:t.id,taskName:t.tab+(extra?' · '+extra:''),correct,answered:total,total,wrongList,reviewLink:reviewBase(),reviewHtml:reviewSnap(anchor)};
+  saveRes(); lockId(t.id);
   let st=anchor.querySelector('.send-status'); if(!st){ st=el('div','send-status'); anchor.appendChild(st); }
-  sendStates[key]='sending'; st.className='send-status'; st.textContent='Надсилаємо результат…';
-  try{
-    const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
-      body:JSON.stringify({type:'quiz_result',student:STUDENT,testName:TEST_NAME,file:HW_FILE,task:t.id,taskName:t.tab+(extra?' · '+extra:''),correct,answered:total,total,wrongList,reviewLink:reviewBase(),reviewHtml:reviewSnap(anchor),flaggedList:[]})});
-    if(!r||!r.ok) throw 0;
-    sendStates[key]='sent'; lockId(t.id); st.className='send-status ok'; st.textContent='Результат надіслано вчительці ✓';
-  }catch(e){
-    sendStates[key]='failed'; st.className='send-status bad'; st.innerHTML='Не вдалося надіслати (перевір інтернет).<button>Ще раз</button>';
-    st.querySelector('button').onclick=()=>{ sendStates[key]='idle'; sendTaskResult(t,correct,total,wrongList,anchor,extra); };
-  }
+  st.className='send-status ok'; st.textContent='Відповіді збережено ✓ Коли виконаєш усі завдання — натисни «Надіслати вчительці» внизу сторінки.';
+  renderSendBar();
 }
 
 function header(t){
@@ -373,13 +396,14 @@ function renderTask(){
       const m=await jsonp({mode:'taskhw',student:STUDENT},8000), e=m&&m[HW_FILE];
       if(e&&e.tasks&&e.tasks.length){
         const keep=TASKS.filter(t=>e.tasks.indexOf(t.id)>-1);
-        if(keep.length){ TASKS=keep; (e.done||[]).forEach(id=>DONE[id]=1);
+        if(keep.length){ TASKS=keep; (e.done||[]).forEach(id=>{ DONE[id]=1; SRVDONE[id]=1; });
           const b=el('div','hw-banner',`📌 Домашнє завдання${e.number?' '+e.number:''}: ${keep.map(t=>t.tab).join(', ')}`); $('#tabs').before(b); }
       }
     }catch(err){}
   }
   try{ const sid=sessionStorage.getItem(TABKEY); const k=TASKS.findIndex(t=>t.id===sid); if(k>-1) cur=k; }catch(e){}
-  renderTabs(); renderTask();
+  Object.keys(RES).forEach(id=>{ DONE[id]=1; });
+  renderTabs(); renderTask(); renderSendBar();
 })();
 
 /* Пора року: як на порталі — тема з бота («🎨 Тема для всіх»), «Авто» — за датою. Перегляд: ?season=autumn|winter|newyear|spring|summer */
