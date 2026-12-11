@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Однорідні члени речення. Кома між однорідними членами · Урок</title>
+<title>Однорідні члени речення · Урок</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -394,11 +394,11 @@
 <div class="wrap">
   <div class="topbar">
     <div class="kicker">Синтаксис</div>
-    <div class="kicker tag">8 клас</div>
+    <div class="kicker tag">Кличний відмінок</div>
   </div>
 
   <h1><span class="hl">Однорідні</span> члени речення</h1>
-  <p class="sub">Сполучники, кома між однорідними членами та виняток зі стійкими виразами.</p>
+  <p class="sub">Сполучники, кома чи тире, та як розставити знаки при узагальнювальному слові.</p>
 
   <div class="tabbar" id="subtabbar"></div>
 
@@ -428,6 +428,17 @@ const SECTIONS = [
       {rule: "Протиставні сполучники", desc: "", examples: [{word: "а"}, {word: "але"}, {word: "проте"}, {word: "зате"}, {word: "однак"}, {word: "та (= але)"}]},
       {rule: "Кома чи ні?", desc: "", examples: [{word: "О, О, О", note: "без сполучника — кома"}, {word: "О і О", note: "один сполучник — без коми"}, {word: "і О, і О", note: "повторюваний сполучник — кома"}]},
       {rule: "Виняток: стійкі вирази", desc: "фразеологізми з повторюваним сполучником — без коми", examples: [{word: "і туди і сюди"}, {word: "і сміх і гріх"}, {word: "ні в тих ні в сих"}, {word: "ні світ ні зоря"}, {word: "ні пуху ні пера"}]}
+    ]
+  },
+  {
+    id: "odn-us", tab: "Узагальнювальне слово", dot: "2", type: "cards",
+    title: "Розділові знаки при узагальнювальному слові",
+    intro: "",
+    cards: [
+      {rule: "Слово перед рядом", desc: "після узагальнювального слова ставимо двокрапку", examples: [{word: "Ус: О, О, О"}]},
+      {rule: "Слово після ряду", desc: "перед узагальнювальним словом ставимо тире", examples: [{word: "О, О, О — Ус"}]},
+      {rule: "Слово і перед, і після", desc: "двокрапка перед рядом і тире після нього, якщо речення продовжується", examples: [{word: "Усе: помідори, огірки, картопля — росло на нашому городі"}]},
+      {rule: "Тире між протиставними однорідними без сполучника", desc: "якщо друга частина заперечує першу (мовби прихована «а»)", examples: [{word: "То не хмара — біла пташка хмарою спустилась"}]}
     ]
   }
 ];
