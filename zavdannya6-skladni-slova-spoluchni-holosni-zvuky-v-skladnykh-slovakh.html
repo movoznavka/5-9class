@@ -219,8 +219,14 @@ async function showReview(id){
   try{
     const r=await jsonp({mode:'review',id:id},20000);
     if(!r||!r.ok) throw 0;
-    host.innerHTML='<div class="hw-banner">🔍 Розбір для вчительки · '+String(r.student||'').replace(/</g,'&lt;')+' · '+String(r.task||'').replace(/</g,'&lt;')+'</div>'+
-      '<div style="pointer-events:none;margin-top:14px">'+cleanReview(String(r.html||''))+'</div>';
+    const esc=x=>String(x||'').replace(/</g,'&lt;');
+    if(r.bundle){
+      host.innerHTML='<div class="hw-banner">🔍 Розбір для вчительки · '+esc(r.student)+' · усі завдання ('+r.bundle.length+')</div>'+
+        r.bundle.map(b=>'<h2 style="margin:26px 0 6px;font-size:22px">'+esc(b.n)+'</h2><div style="pointer-events:none">'+cleanReview(String(b.html||''))+'</div>').join('');
+    } else {
+      host.innerHTML='<div class="hw-banner">🔍 Розбір для вчительки · '+esc(r.student)+' · '+esc(r.task)+'</div>'+
+        '<div style="pointer-events:none;margin-top:14px">'+cleanReview(String(r.html||''))+'</div>';
+    }
   }catch(e){ host.innerHTML='<div class="hw-banner">Розбір не знайдено (посилання застаріло або ще не збережене).</div>'; }
 }
 async function sendTaskResult(t, correct, total, wrongList, anchor, extra){
