@@ -14,7 +14,7 @@ body[data-season="autumn"]{ --acc:#E06A2B; --acc2:#F28A45; --bgc:#F8C4AE; }
 body[data-season="spring"]{ --acc:#D44D93; --acc2:#EB74B0; --bgc:#F7BFE0; }
 body[data-season="summer"]{ --acc:#139C8E; --acc2:#2CBFAE; --bgc:#9EE6D3; }
 *{box-sizing:border-box}
-html{background:var(--bgc)}
+html{background:#E9E4FA}
 body{margin:0;min-height:100vh;font-family:'Nunito',system-ui,sans-serif;color:var(--ink);background:var(--bgc);-webkit-tap-highlight-color:transparent}
 #bg{position:fixed;inset:0;z-index:0;background:var(--bgc) center/cover no-repeat}
 body[data-season="winter"] #bg{background-image:url("bg/lesson-winter.jpg")}
@@ -301,7 +301,10 @@ R.pick = function(t, box){
   $('.again',box).onclick=()=>R.pick(t,box);
 };
 
+const TABKEY='tab:'+location.pathname;
+function rememberTab(){ try{ sessionStorage.setItem(TABKEY, TASKS[cur]&&TASKS[cur].id); }catch(e){} }
 function renderTabs(){
+  rememberTab();
   const bar=$('#tabs'); bar.innerHTML='';
   TASKS.forEach((t,i)=>{ const b=el('button','tab'+(i===cur?' on':'')+(DONE[t.id]?' done':''),`<span class="tk">✓</span>${t.tab}`); b.type='button';
     b.onclick=()=>{ cur=i; renderTabs(); renderTask(); }; bar.appendChild(b); });
@@ -327,6 +330,7 @@ function renderTask(){
       }
     }catch(err){}
   }
+  try{ const sid=sessionStorage.getItem(TABKEY); const k=TASKS.findIndex(t=>t.id===sid); if(k>-1) cur=k; }catch(e){}
   renderTabs(); renderTask();
 })();
 
@@ -347,7 +351,7 @@ function renderTask(){
     return [(r+m)*255,(g+m)*255,(b+m)*255]; }
   function tintOne(img, season){
     if(!img.dataset.orig) img.dataset.orig=img.getAttribute('src');
-    var orig=img.dataset.orig, T=HUE[season];
+    var orig=img.dataset.orig, T=HUE[season], SM=parseFloat(img.dataset.smin||'0.04');
     if(T==null){ img.src=orig; return; }
     var key=img.dataset.tint+'|'+season;
     if(cache[key]){ img.src=cache[key]; return; }
@@ -358,9 +362,9 @@ function renderTask(){
         for(var i=0;i<p.length;i+=4){
           if(p[i+3]<8) continue;
           var hsv=rgb2hsv(p[i],p[i+1],p[i+2]), h=hsv[0], sa=hsv[1], v=hsv[2];
-          if(sa<0.07 || v<0.3 || h<238 || h>338 || (v<0.62 && h>298)) continue;
+          if(sa<SM || v<0.3 || h<218 || h>358 || (v<0.62 && h>298)) continue;
           var nh=(T+(h-285)*0.45+360)%360, ns=Math.min(1, sa*(season==='summer'?1.05:1));
-          var o=hsv2rgb(nh,ns,v); p[i]=o[0]; p[i+1]=o[1]; p[i+2]=o[2];
+          var o=hsv2rgb(nh,ns,v), tt=Math.min(1,(sa-SM)/0.14)*Math.min(1,Math.max(0,(h-218)/22))*Math.min(1,Math.max(0,(358-h)/22)); p[i]=p[i]+(o[0]-p[i])*tt; p[i+1]=p[i+1]+(o[1]-p[i+1])*tt; p[i+2]=p[i+2]+(o[2]-p[i+2])*tt;
         }
         x.putImageData(d,0,0);
         c.toBlob(function(b){ if(!b) return; var u=URL.createObjectURL(b); cache[key]=u; if(document.body.getAttribute('data-season')===season) img.src=u; });
@@ -375,6 +379,25 @@ function renderTask(){
   set(c||'');
   window.__lessonTheme=function(d){ var t=d&&d.theme; var s=MAP[t]||byDate(new Date()); try{ localStorage.setItem('lesson_season',s); }catch(e){} set(s); };
   var sc=document.createElement('script'); sc.src=API+'?mode=theme&callback=__lessonTheme'+(qs.has('vchytel')?'&teacher=1':'')+'&_='+Date.now(); sc.onerror=function(){sc.remove();}; document.body.appendChild(sc);
+})();
+</script>
+<script>
+/* Пам'ятаємо місце на сторінці (і відкрите завдання) після оновлення чи повернення назад */
+(function(){
+  var KEY='scroll:'+location.pathname, t=null;
+  try{ if('scrollRestoration' in history) history.scrollRestoration='manual'; }catch(e){}
+  function save(){ try{ sessionStorage.setItem(KEY, String(Math.round(window.scrollY))); }catch(e){} }
+  window.addEventListener('scroll', function(){ clearTimeout(t); t=setTimeout(save,150); }, {passive:true});
+  window.addEventListener('pagehide', save);
+  var y=0; try{ y=parseInt(sessionStorage.getItem(KEY)||'0',10)||0; }catch(e){}
+  if(!y) return;
+  var stop=false, n=0;
+  ['wheel','touchstart','keydown','mousedown'].forEach(function(ev){ window.addEventListener(ev,function(){ stop=true; },{once:true,passive:true}); });
+  (function go(){
+    if(stop || n++>30) return;
+    if(document.documentElement.scrollHeight >= y + innerHeight*0.5) window.scrollTo(0,y);
+    if(Math.abs(window.scrollY-y)>4 || n<10) setTimeout(go,100);
+  })();
 })();
 </script>
 </body>

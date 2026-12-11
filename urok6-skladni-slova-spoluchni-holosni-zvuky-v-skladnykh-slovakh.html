@@ -293,5 +293,24 @@ document.querySelectorAll('.card').forEach(function(c){ c.addEventListener('clic
   var sc=document.createElement('script'); sc.src=API+'?mode=theme&callback=__lessonTheme'+(qs.has('vchytel')?'&teacher=1':'')+'&_='+Date.now(); sc.onerror=function(){sc.remove();}; document.body.appendChild(sc);
 })();
 </script>
+<script>
+/* Пам'ятаємо місце на сторінці (і відкрите завдання) після оновлення чи повернення назад */
+(function(){
+  var KEY='scroll:'+location.pathname, t=null;
+  try{ if('scrollRestoration' in history) history.scrollRestoration='manual'; }catch(e){}
+  function save(){ try{ sessionStorage.setItem(KEY, String(Math.round(window.scrollY))); }catch(e){} }
+  window.addEventListener('scroll', function(){ clearTimeout(t); t=setTimeout(save,150); }, {passive:true});
+  window.addEventListener('pagehide', save);
+  var y=0; try{ y=parseInt(sessionStorage.getItem(KEY)||'0',10)||0; }catch(e){}
+  if(!y) return;
+  var stop=false, n=0;
+  ['wheel','touchstart','keydown','mousedown'].forEach(function(ev){ window.addEventListener(ev,function(){ stop=true; },{once:true,passive:true}); });
+  (function go(){
+    if(stop || n++>30) return;
+    if(document.documentElement.scrollHeight >= y + innerHeight*0.5) window.scrollTo(0,y);
+    if(Math.abs(window.scrollY-y)>4 || n<10) setTimeout(go,100);
+  })();
+})();
+</script>
 </body>
 </html>

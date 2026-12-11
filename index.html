@@ -1648,6 +1648,28 @@ const BLOCKS = [
 
 const blocksEl = document.getElementById('blocks');
 
+/* Пам'ятаємо місце на сторінці: після оновлення чи повернення з уроку — там само, де були */
+(function(){
+  const KEY='pgScroll';
+  try{ if('scrollRestoration' in history) history.scrollRestoration='manual'; }catch(e){}
+  let t=null;
+  function save(){ try{ sessionStorage.setItem(KEY, String(Math.round(window.scrollY))); }catch(e){} }
+  window.addEventListener('scroll', function(){ clearTimeout(t); t=setTimeout(save,150); }, {passive:true});
+  window.addEventListener('pagehide', save);
+  document.addEventListener('click', function(e){ if(e.target.closest && e.target.closest('a')) save(); }, true);
+  let y=0; try{ y=parseInt(sessionStorage.getItem(KEY)||'0',10)||0; }catch(e){}
+  window.addEventListener('pageshow', function(e){ if(e.persisted){ try{ const yy=parseInt(sessionStorage.getItem(KEY)||'0',10); if(yy) window.scrollTo(0,yy); }catch(_){} } });
+  if(!y) return;
+  // вміст підвантажується поступово — кілька разів доводимо до збереженого місця, поки користувач не почне гортати сам
+  let stop=false, tries=0;
+  ['wheel','touchstart','keydown','mousedown'].forEach(function(ev){ window.addEventListener(ev,function(){ stop=true; },{once:true,passive:true}); });
+  (function go(){
+    if(stop || tries++>40) return;
+    if(document.documentElement.scrollHeight >= y + window.innerHeight*0.5) window.scrollTo(0,y);
+    if(Math.abs(window.scrollY-y)>4 || tries<12) setTimeout(go,100);
+  })();
+})();
+
 function setupClassNav_(){
   const nav = document.getElementById('classNav');
   if(!nav) return;
@@ -1664,11 +1686,15 @@ function setupClassNav_(){
   }
 
   const first=document.querySelector('.block');
-  if(first) showClass(first.id);
+  let saved=null; try{ saved=sessionStorage.getItem('pgClass'); }catch(e){}
+  if(saved && document.getElementById(saved)) showClass(saved);
+  else if(first) showClass(first.id);
   links.forEach(function(a){
     a.addEventListener('click', function(e){
       e.preventDefault();
-      showClass(a.getAttribute('href').slice(1));
+      const id=a.getAttribute('href').slice(1);
+      showClass(id);
+      try{ sessionStorage.setItem('pgClass', id); sessionStorage.removeItem('pgScroll'); }catch(e){}
     });
   });
 }
