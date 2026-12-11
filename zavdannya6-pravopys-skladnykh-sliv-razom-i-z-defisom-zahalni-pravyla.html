@@ -161,6 +161,40 @@ function jsonp(params, ms){
     document.body.appendChild(s);
   });
 }
+/* ---- Розбір для вчительки: знімок виконаного завдання + режим ?review=… ---- */
+function reviewSnap(anchor){
+  try{
+    const ob=anchor.closest('.panel'); if(!ob) return '';
+    const c=ob.cloneNode(true);
+    const oi=[...ob.querySelectorAll('input,textarea,select')], ci=[...c.querySelectorAll('input,textarea,select')];
+    oi.forEach((o,i)=>{ const n=ci[i]; if(!n) return;
+      if(o.tagName==='TEXTAREA') n.textContent=o.value;
+      else if(o.tagName==='SELECT') [...n.options].forEach((op,k)=>{ if(k===o.selectedIndex) op.setAttribute('selected',''); else op.removeAttribute('selected'); });
+      else n.setAttribute('value',o.value); });
+    c.querySelectorAll('.send-status,.actions,button.chk,button.again').forEach(x=>x.remove());
+    c.querySelectorAll('img[src^="data:"]').forEach(x=>x.remove());
+    c.removeAttribute('style');
+    const h=c.outerHTML.replace(/\s+/g,' ');
+    return h.length>48000 ? '' : h;
+  }catch(e){ return ''; }
+}
+function reviewBase(){ return location.origin+location.pathname+'?review='; }
+function cleanReview(html){
+  const d=new DOMParser().parseFromString('<body>'+html+'</body>','text/html');
+  d.querySelectorAll('script,iframe,object,embed,link,meta,form,base').forEach(x=>x.remove());
+  d.querySelectorAll('*').forEach(x=>{ [...x.attributes].forEach(a=>{ if(/^on/i.test(a.name)||/^\s*javascript:/i.test(a.value)) x.removeAttribute(a.name); }); });
+  return d.body.innerHTML;
+}
+async function showReview(id){
+  $('#tabs').innerHTML=''; $('#nav').innerHTML='';
+  const host=$('#task'); host.innerHTML='<div class="hw-banner">⏳ Завантажуємо розбір…</div>';
+  try{
+    const r=await jsonp({mode:'review',id:id},20000);
+    if(!r||!r.ok) throw 0;
+    host.innerHTML='<div class="hw-banner">🔍 Розбір для вчительки · '+String(r.student||'').replace(/</g,'&lt;')+' · '+String(r.task||'').replace(/</g,'&lt;')+'</div>'+
+      '<div style="pointer-events:none;margin-top:14px">'+cleanReview(String(r.html||''))+'</div>';
+  }catch(e){ host.innerHTML='<div class="hw-banner">Розбір не знайдено (посилання застаріло або ще не збережене).</div>'; }
+}
 async function sendTaskResult(t, correct, total, wrongList, anchor, extra){
   if(!STUDENT) return;
   const key=t.id; if(sendStates[key]==='sending'||sendStates[key]==='sent') return;
@@ -168,7 +202,7 @@ async function sendTaskResult(t, correct, total, wrongList, anchor, extra){
   sendStates[key]='sending'; st.className='send-status'; st.textContent='Надсилаємо результат…';
   try{
     const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
-      body:JSON.stringify({type:'quiz_result',student:STUDENT,testName:TEST_NAME,file:HW_FILE,task:t.id,taskName:t.tab+(extra?' · '+extra:''),correct,answered:total,total,wrongList,reviewLink:'',flaggedList:[]})});
+      body:JSON.stringify({type:'quiz_result',student:STUDENT,testName:TEST_NAME,file:HW_FILE,task:t.id,taskName:t.tab+(extra?' · '+extra:''),correct,answered:total,total,wrongList,reviewLink:reviewBase(),reviewHtml:reviewSnap(anchor),flaggedList:[]})});
     if(!r||!r.ok) throw 0;
     sendStates[key]='sent'; st.className='send-status ok'; st.textContent='Результат надіслано вчительці ✓';
   }catch(e){
@@ -350,6 +384,7 @@ function renderTask(){
   if(cur<TASKS.length-1){ const b=el('button','btn','Далі →'); b.onclick=()=>{ cur++; renderTabs(); renderTask(); scrollTo({top:$('#tabs').offsetTop-20,behavior:'smooth'}); }; nav.appendChild(b); }
 }
 (async function start(){
+  { const rv=new URLSearchParams(location.search).get('review'); if(rv){ await showReview(rv); return; } }
   if(STUDENT){
     try{
       const m=await jsonp({mode:'taskhw',student:STUDENT},8000), e=m&&m[HW_FILE];
