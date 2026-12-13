@@ -149,6 +149,15 @@
   }
   .subgroup-title{ text-transform:lowercase; }
   .subgroup-title::first-letter{ text-transform:uppercase; }
+  .subgroup-title{
+    font-size:24px; font-weight:800; letter-spacing:-0.01em;
+    display:inline-block; padding:2px 0 2px 12px;
+    border-left:5px solid var(--c1-b, #E67E22); border-radius:2px;
+  }
+  body[data-theme] .subgroup-title{
+    text-shadow:0 0 3px #fff, 0 0 6px #fff, 0 0 12px rgba(255,255,255,.95), 0 0 22px rgba(255,255,255,.9), 0 1px 2px rgba(255,255,255,1);
+  }
+  @media (max-width:600px){ .subgroup-title{ font-size:21px; } }
   .subgroup-test-pill{
     display:inline-flex;
     align-items:center;
@@ -515,7 +524,7 @@
 
   body[data-theme="autumn"] .card{ border-radius:26px; }
   body[data-theme] h1, body[data-theme] .sub, body[data-theme] .kicker,
-  body[data-theme] .block-title, body[data-theme] .subgroup-title, body[data-theme] footer{ text-shadow:0 0 10px rgba(255,255,255,.85), 0 0 3px rgba(255,255,255,.8); }
+  body[data-theme] .block-title, body[data-theme] footer{ text-shadow:0 0 10px rgba(255,255,255,.85), 0 0 3px rgba(255,255,255,.8); }
 
   /* «скляні» підкладки під заголовком там, де фото строкате */
   body[data-theme="independence"], body[data-theme="easter"], body[data-theme="women"],
