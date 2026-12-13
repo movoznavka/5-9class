@@ -55,6 +55,8 @@
   #subDesc{ display:none; }
   body.teacher-mode #subDesc{ display:block; }
   .kicker.tag{ display:none; }
+  .topbar .kicker:not(.tag){ display:none; }
+  body.teacher-mode .topbar .kicker:not(.tag){ display:inline-block; }
   body.teacher-mode .kicker.tag{ display:inline-block; }
 
   h1{
@@ -3726,10 +3728,6 @@ function showNamePicker_(studentCode, allowed, members){
     sc.src = HOMEWORK_API_URL + sep + 'mode=theme&callback=applyThemeOverride&student=' + encodeURIComponent(code) + (isTeacherView ? '&teacher=1' : '') + '&_=' + Date.now();
     document.body.appendChild(sc);
   }
-})();
-</script>
-</body>
-</html>
 })();
 </script>
 </body>
