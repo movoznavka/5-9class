@@ -142,24 +142,13 @@
   .subgroup-title{
     font-family:'Manrope',sans-serif;
     font-weight:800;
-    font-size:14px;
-    letter-spacing:.04em;
-    text-transform:uppercase;
-    color:var(--c1-b);
+    font-size:19px;
+    letter-spacing:-0.005em;
+    color:var(--ink);
     margin:0;
-    display:inline-flex;
-    align-items:center;
-    gap:8px;
-    padding:5px 14px 5px 12px;
-    border-radius:999px;
-    background: var(--accent-soft, rgba(51,85,238,0.10));
   }
-  .subgroup-title::before{
-    content:'';
-    width:6px;height:6px;
-    border-radius:50%;
-    background:var(--c1-b);
-  }
+  .subgroup-title{ text-transform:lowercase; }
+  .subgroup-title::first-letter{ text-transform:uppercase; }
   .subgroup-test-pill{
     display:inline-flex;
     align-items:center;
@@ -526,7 +515,7 @@
 
   body[data-theme="autumn"] .card{ border-radius:26px; }
   body[data-theme] h1, body[data-theme] .sub, body[data-theme] .kicker,
-  body[data-theme] .block-title, body[data-theme] footer{ text-shadow:0 0 10px rgba(255,255,255,.85), 0 0 3px rgba(255,255,255,.8); }
+  body[data-theme] .block-title, body[data-theme] .subgroup-title, body[data-theme] footer{ text-shadow:0 0 10px rgba(255,255,255,.85), 0 0 3px rgba(255,255,255,.8); }
 
   /* «скляні» підкладки під заголовком там, де фото строкате */
   body[data-theme="independence"], body[data-theme="easter"], body[data-theme="women"],
@@ -552,7 +541,6 @@
   body[data-theme="halloween"] h1 .hl{ color:#FFB15A; }
   body[data-theme="halloween"] .kicker, body[data-theme="halloween"] footer{ opacity:.9; text-shadow:0 1px 4px rgba(0,0,0,.6); }
   body[data-theme="halloween"] .topbar, body[data-theme="halloween"] .block-header{ border-bottom-color:rgba(255,232,204,.35); }
-  body[data-theme="halloween"] .subgroup-title{ background:rgba(255,240,222,.93); }
   body[data-theme="halloween"] .season-badge{ background:rgba(255,240,222,.93); }
 
 
@@ -1703,6 +1691,7 @@ function pillHtml(test){
 }
 
 function generalTestPillHtml(test){
+  return '';  // «Загальний тест» у 5–9 класах не показуємо
   if(!test) return '';
   const clickable = test.status === 'ready';
   const label = "📝 Загальний тест";
@@ -1710,6 +1699,7 @@ function generalTestPillHtml(test){
 }
 
 function subgroupTestPillHtml(test){
+  return '';  // «Загальний тест» у 5–9 класах не показуємо
   if(!test) return '';
   const clickable = test.status === 'ready';
   const label = "📝 Загальний тест";
