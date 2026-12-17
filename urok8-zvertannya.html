@@ -47,6 +47,10 @@ h1 .hl{color:var(--b)}
 .combo-example{flex:1;font-size:14px;font-weight:600;min-width:130px}
 .combo-ipa{font-size:13px;font-weight:700;color:var(--g);opacity:0;transition:opacity .2s}
 .combo-row.open .combo-ipa{opacity:1}
+.zv{background:rgba(255,184,108,.45);color:var(--ink);border-radius:7px;padding:1px 6px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.combo-row{display:grid;grid-template-columns:1fr 1fr 2.2fr;gap:12px;align-items:center}
+.combo-write,.combo-say,.combo-example{min-width:0}
+@media(max-width:480px){.combo-row{grid-template-columns:1fr 1fr;row-gap:4px}.combo-example{grid-column:1/-1}}
 footer{text-align:center;margin-top:22px;font-size:12.5px;color:var(--ink2);font-weight:500}
 
 /* малювання */
@@ -85,23 +89,19 @@ const TOPICS = {
   basics: {
     label: "Що таке звертання",
     subs: [
-      {tab:"Ознаки", dot:"1", type:"cards", title:"Звертання",
-       intro:"Звертання — слово чи сполука слів, що <b>називає адресата</b> мовлення.",
+      {tab:"Ознаки", dot:"1", type:"cards", static:true, title:"Звертання", intro:"",
        cards:[
-        {rule:"Називає того, до кого звертаються", desc:"в мовленні", examples:[{word:"Мамо, прочитай мені казку."}]},
-        {rule:"Не є членом речення", desc:"не пов’язане з іншими словами підрядним зв’язком", examples:[{word:"Друже, зачекай на мене."}]}
-       ]},
-      {tab:"Види", dot:"2", type:"cards", title:"Непоширені та поширені",
-       intro:"За складом звертання бувають непоширені й поширені. Тисни на картку, щоб побачити приклад.",
+        {rule:"Звертання — називає того, до кого звертаються", desc:"", examples:[{word:"Мамо, прочитай мені казку."}]}
+       ],
+       after:`<p class="section-title" style="margin:22px 0 10px">Ознаки</p><div style="display:grid;gap:12px;">
+        <div style="background:var(--soft);border-radius:20px;padding:16px 20px;"><div class="flip-rule"><span style="color:var(--b)">1.</span> Не є членом речення</div></div>
+        <div style="background:var(--soft);border-radius:20px;padding:16px 20px;"><div class="flip-rule"><span style="color:var(--b)">2.</span> Вживається у більшості випадків у кличному відмінку (рідше — у називному)</div></div>
+        <div style="background:var(--soft);border-radius:20px;padding:16px 20px;"><div class="flip-rule"><span style="color:var(--b)">3.</span> Особовий займенник не може бути звертанням</div><div style="margin-top:10px;font-family:'Manrope',sans-serif;font-weight:700;font-size:15px;line-height:1.5;color:var(--b);">я, ти, ми, ви, вони</div></div></div>`},
+      {tab:"Види", dot:"2", type:"cards", static:true, title:"Непоширені та поширені",
+       intro:"За складом звертання бувають непоширені й поширені.",
        cards:[
-        {rule:"Непоширені", desc:"одне слово", examples:[{word:"Сестро, іди сюди."}]},
-        {rule:"Поширені", desc:"слово з залежними словами", examples:[{word:"Мій любий друже, іди сюди."}]}
-       ]},
-      {tab:"Форма", dot:"3", type:"cards", title:"У якому відмінку",
-       intro:"Звертання вживаються в <b>кличному відмінку</b> (Кл. в.).",
-       cards:[
-        {rule:"Кличний відмінок", desc:"основна форма звертання", examples:[{word:"Олено, добрий день!"}, {word:"Тарасе, ходи сюди."}]},
-        {rule:"Називний відмінок", desc:"допускається в художньому стилі", examples:[{word:"Ти, зоря, не гасни."}]}
+        {rule:"Непоширені", desc:"одне слово", examples:[{word:"<span class=\"zv\">Сестро</span>, іди сюди."}]},
+        {rule:"Поширені", desc:"слово з залежними словами", examples:[{word:"<span class=\"zv\">Мій любий друже</span>, іди сюди."}]}
        ]}
     ]
   },
@@ -109,17 +109,12 @@ const TOPICS = {
     label: "Розділові знаки",
     subs: [
       {tab:"Позиція", dot:"1", type:"table", title:"Де стоїть звертання",
-       intro:"Від місця звертання в реченні залежать коми. Тисни на рядок, щоб перевірити себе.",
+       intro:"Від місця звертання в реченні залежать коми.",
+       after:`<p class="section-title" style="margin:22px 0 10px">Особливі випадки</p><div style="display:grid;gap:12px;"><div style="background:var(--soft);border-radius:20px;padding:16px 20px;"><div class="flip-rule">О, ой + звертання</div><div class="flip-desc">кома між ними не потрібна</div><div style="margin-top:10px;font-family:\'Manrope\',sans-serif;font-weight:700;font-size:15px;line-height:1.5;color:var(--b);">О краю мій! На тебе не надивлюся я ніяк.<br>Ой мамо, допоможи!</div></div><div style="background:var(--soft);border-radius:20px;padding:16px 20px;"><div class="flip-rule">Зв! — велика літера</div><div class="flip-desc">після окличного звертання наступне слово пишемо з великої</div><div style="margin-top:10px;font-family:\'Manrope\',sans-serif;font-weight:700;font-size:15px;line-height:1.5;color:var(--b);">Друже! Ходімо разом.</div></div></div>`,
        rows:[
         {write:"Зв, ….", say:"початок", example:"Друже, ходімо разом.", ipa:"кома після звертання"},
         {write:"…, зв, …", say:"середина", example:"Ходімо, друже, разом.", ipa:"коми з обох боків"},
         {write:"…., зв.", say:"кінець", example:"Ходімо разом, друже.", ipa:"кома перед звертанням"}
-       ]},
-      {tab:"Особливі випадки", dot:"2", type:"cards", title:"Винятки та особливості",
-       intro:"Є два випадки, коли пунктуація змінюється.",
-       cards:[
-        {rule:"О, ой + звертання", desc:"кома між ними не потрібна", examples:[{word:"О краю мій! На тебе не надивлюся я ніяк."}, {word:"Ой мамо, допоможи!"}]},
-        {rule:"Зв! — велика літера", desc:"після окличного звертання наступне слово пишемо з великої", examples:[{word:"Друже! Ходімо разом."}]}
        ]}
     ]
   }
@@ -149,13 +144,20 @@ function renderNav(){
   $('topictoggle').innerHTML = ORDER.map(k=>`<button class="${k===topic?'active':''}" data-k="${k}">${TOPICS[k].label}</button>`).join('');
   $('topictoggle').querySelectorAll('button').forEach(b=>tap(b, ()=>{saveDraw(); topic=b.dataset.k; sub=0; renderAll();}));
   $('subtabbar').innerHTML = TOPICS[topic].subs.map((s,i)=>`<button class="tab ${i===sub?'active':''}" data-i="${i}"><span class="dot">${s.dot}</span>${s.tab}</button>`).join('');
+  $('subtabbar').style.display = TOPICS[topic].subs.length<2 ? 'none' : '';
   $('subtabbar').querySelectorAll('.tab').forEach(b=>tap(b, ()=>{saveDraw(); sub=+b.dataset.i; renderAll();}));
 }
 
 function renderContent(){
   const s = TOPICS[topic].subs[sub];
   let h = `<p class="section-title">${s.title}</p><p class="section-intro">${s.intro}</p>`;
-  if(s.type==="cards"){
+  if(s.type==="cards" && s.static){
+    h += `<div style="display:grid;gap:12px;">${s.cards.map(c=>`
+      <div style="background:var(--soft);border-radius:20px;padding:16px 20px;">
+        <div class="flip-rule">${c.rule}</div>${c.desc?`<div class="flip-desc">${c.desc}</div>`:''}
+        <div style="margin-top:10px;font-family:'Manrope',sans-serif;font-weight:700;font-size:15px;line-height:1.5;color:var(--b);">${c.examples.map(e=>e.word).join('<br>')}</div>
+      </div>`).join('')}</div>${s.after||''}`;
+  } else if(s.type==="cards"){
     h += `<div class="cardgrid">${s.cards.map(c=>`
       <div class="flip" data-t="1"><div class="flip-inner">
         <div class="flip-face flip-front"><div class="flip-rule">${c.rule}</div><div class="flip-desc">${c.desc||''}</div><div class="flip-hint">натисни →</div></div>
@@ -163,7 +165,7 @@ function renderContent(){
       </div></div>`).join('')}</div>`;
   } else {
     h += `<div class="combo-table">${s.rows.map(r=>`
-      <div class="combo-row" data-t="1"><span class="combo-write">${r.write}</span><span class="combo-say">${r.say}</span><span class="combo-example">${r.example}</span><span class="combo-ipa">${r.ipa}</span></div>`).join('')}</div>`;
+      <div class="combo-row" data-t="1"><span class="combo-write">${r.write}</span><span class="combo-say">${r.say}</span><span class="combo-example">${r.example}</span></div>`).join('')}</div>${s.after||''}`;
   }
   area.innerHTML = h;
   area.querySelectorAll('[data-t]').forEach(el=>tap(el, ()=>el.classList.toggle('open')));
